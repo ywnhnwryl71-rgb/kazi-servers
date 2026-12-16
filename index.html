@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kazi - בניית שרתי דיסקורד מאפס: שרתי Rule Play, DM, פרסום וקהילה, בוטים, כרטיסים והרשאות, ובניית אתרים. מחירים משתלמים, מהירים בשעות, הכל בעברית.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kazi - בניית שרתי דיסקורד">
+<meta property="og:description" content="Kazi - בניית שרתי דיסקורד מאפס: שרתי Rule Play, DM, פרסום וקהילה, בוטים, כרטיסים והרשאות, ובניית אתרים. מחירים משתלמים, מהירים בשעות, הכל בעברית.">
+<meta name="theme-color" content="#000000">
+<title>Kazi — בניית שרתי דיסקורד</title>
+<style>
+:root{
+  --bg:#000;--fg:#fff;--mut:rgba(255,255,255,.62);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--btn-bg:#fff;--btn-fg:#000;--glow1:#fff;--glow2:#8a8a8a;--glow3:#3a3a3a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#fff;--fg:#000;--mut:rgba(0,0,0,.6);--card:rgba(0,0,0,.04);--line:rgba(0,0,0,.14);--btn-bg:#000;--btn-fg:#fff;--glow1:#000;--glow2:#777;--glow3:#ccc}}
+:root[data-theme="light"]{--bg:#fff;--fg:#000;--mut:rgba(0,0,0,.6);--card:rgba(0,0,0,.04);--line:rgba(0,0,0,.14);--btn-bg:#000;--btn-fg:#fff;--glow1:#000;--glow2:#777;--glow3:#ccc}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Pro Display","Segoe UI","Heebo",Arial,sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:inherit}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg) 65%,transparent);border-bottom:1px solid var(--line)}
+nav b{font-size:clamp(.85rem,2.6vw,1.2rem);line-height:1.3;font-weight:700}
+nav{gap:12px;flex-wrap:wrap;padding-right:max(14px,env(safe-area-inset-right,0px))}
+nav b{flex:1 1 220px}
+.navbtns{display:flex;gap:8px;flex-wrap:wrap}
+section{scroll-margin-top:90px}
+#order .wrap{position:relative;border:1px solid var(--line);border-radius:36px;padding:clamp(22px,4vw,44px);background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden}
+#order .wrap::before{content:"";position:absolute;width:520px;aspect-ratio:1;top:-260px;inset-inline-start:-160px;border-radius:50%;background:conic-gradient(from 0deg,var(--glow1),var(--glow3),var(--glow2),var(--glow3),var(--glow1));filter:blur(80px);opacity:.22;animation:spin 18s linear infinite;pointer-events:none}
+#order form{position:relative;display:grid;gap:22px}
+.field label.t,.field legend{display:block;font-weight:600;margin-bottom:8px;padding:0}
+.field{border:0;margin:0;padding:0;min-width:0}
+.field input[type=text],.field textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 18px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field textarea{min-height:130px;resize:vertical}
+.field input[type=text]:focus,.field textarea:focus{border-color:var(--fg);box-shadow:0 0 0 4px color-mix(in srgb,var(--fg) 12%,transparent)}
+.styles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.style{position:relative;display:block;cursor:pointer;border:1px solid var(--line);border-radius:24px;padding:10px;background:var(--bg);transition:transform .25s,border-color .25s,box-shadow .25s}
+.style:hover{transform:translateY(-3px)}
+.style input{position:absolute;inset:0;opacity:0;pointer-events:none}
+.style:has(input:checked){border-color:var(--fg);box-shadow:0 0 0 1px var(--fg),0 0 44px -6px var(--glow2)}
+.style:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:3px}
+.thumb{position:relative;display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--fg) 30%,transparent),transparent 60%),radial-gradient(circle at 75% 75%,color-mix(in srgb,var(--fg) 16%,transparent),transparent 55%),var(--card)}
+.thumb{display:grid;place-items:center}
+.thumb img{position:relative;height:44px;width:auto;max-width:80%;object-fit:contain}
+
+.sl{display:block;text-align:center;font-weight:600;margin-top:10px}
+.row2{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+#order button.btn{border:0;font:inherit;font-weight:600;cursor:pointer;justify-self:start}
+#order button.btn[disabled]{opacity:.55;cursor:wait}
+#formMsg{min-height:1.6em;margin:0;color:var(--mut)}
+@media (max-width:560px){nav .btn{padding:9px 14px}}
+.pgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pcard{display:flex;flex-direction:column;gap:10px}
+.pcard h3{margin:0}
+.amt{font-size:2.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.amt small{font-size:.95rem;font-weight:500;color:var(--mut);margin-inline-start:6px}
+.vip{grid-column:1/-1;position:relative;padding:clamp(28px,5vw,56px);border-radius:40px;border:1px solid var(--fg);overflow:hidden;box-shadow:0 0 90px -24px var(--glow2)}
+.vip::before{content:"";position:absolute;width:560px;aspect-ratio:1;top:-300px;inset-inline-end:-180px;border-radius:50%;background:conic-gradient(from 0deg,var(--glow1),var(--glow3),var(--glow2),var(--glow3),var(--glow1));filter:blur(90px);opacity:.25;animation:spin 18s linear infinite;pointer-events:none}
+.vip>*{position:relative}
+.vip h3{font-size:clamp(1.5rem,4vw,2.2rem)}
+.vip .amt{font-size:clamp(3.4rem,9vw,5.5rem)}
+.vip p{font-size:1.05rem}
+.vipbadge{display:inline-block;align-self:flex-start;padding:4px 18px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:700;letter-spacing:.14em;font-size:.85rem}
+.vip ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.vip li{padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-weight:600}
+.vip li small{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+#feedback .wrap{position:relative;border:1px solid var(--line);border-radius:36px;padding:clamp(22px,4vw,44px);background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden}
+#feedback form{position:relative;display:grid;gap:22px}
+#feedback button.btn{border:0;font:inherit;font-weight:600;cursor:pointer;justify-self:start}
+#feedback button.btn[disabled]{opacity:.55;cursor:wait}
+.rate{display:flex;flex-wrap:wrap;gap:8px}
+.pill{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.pill:hover{transform:scale(1.08)}
+.pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fbtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.score{font-weight:700;font-size:1.3rem}
+.fbname{color:var(--mut)}
+.del{margin-top:14px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 16px;font:inherit;cursor:pointer}
+.empty{color:var(--mut)}
+#fbAvg{font-weight:600;margin:28px 0 14px}
+.prow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow b{font-size:1.15rem;white-space:nowrap}
+.prow.vp{font-weight:700}
+.prow small{color:var(--mut);margin-inline-start:6px}
+.paygrid{margin-top:16px}
+.paycard a{text-decoration:underline;font-weight:600}
+.prow{cursor:pointer;padding-inline:12px;border-radius:14px;transition:background .2s,color .2s}
+.prow:hover{background:var(--card)}
+.prow.sel{background:transparent;color:var(--fg);border-bottom-color:transparent;box-shadow:inset 0 0 0 1.5px var(--fg),0 0 28px -8px var(--glow2)}
+.prow:focus-visible,.pick:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pick{cursor:pointer}
+.pick.on{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg),0 0 44px -6px var(--glow2)}
+#payTotal{font-weight:700;font-size:1.15rem;margin:18px 0 0}
+#payPanel{grid-column:1/-1}
+#payPanel[hidden]{display:none}
+#payPanel h3{margin:0 0 6px}
+.payamt{font-size:1.8rem;font-weight:700;margin:6px 0}
+#payPanel p{margin:6px 0}
+#payPanel a{text-decoration:underline;font-weight:600}
+.paygrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){.paygrid{grid-template-columns:1fr}}
+.gal{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.shot{margin:0;padding:12px;cursor:zoom-in}
+.shot .im{display:block;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .5s}
+.shot:hover img{transform:scale(1.04)}
+.shot figcaption{padding:12px 6px 4px;color:var(--mut);font-size:.95rem}
+.shot:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:none;overflow:auto;padding:4vw;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:min(100%,900px);height:auto;margin:auto;border-radius:16px}
+.folders{display:grid;gap:16px}
+.folder{border:1px solid var(--line);border-radius:28px;background:var(--card);overflow:hidden;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .3s}
+.folder:hover,.folder.open{border-color:var(--fg)}
+.fbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;padding:22px 26px;cursor:pointer;color:var(--fg);font:inherit}
+.fbtn:focus-visible{outline:2px solid var(--fg);outline-offset:-4px;border-radius:28px}
+.fbtn svg{flex:none;width:34px;height:34px}
+.fbtn .ft{flex:1;font-size:1.25rem;font-weight:700}
+.fbtn .fc{color:var(--mut);font-size:.95rem}
+.fbtn .chev{width:22px;height:22px;transition:transform .3s}
+.folder.open .chev{transform:rotate(180deg)}
+.folder.open .fbtn{border-bottom:1px solid var(--line)}
+.fbody{padding:18px}
+.fbody[hidden]{display:none}
+.fbtn .ft small{font-size:.8rem;font-weight:400;color:var(--mut);margin-inline-start:10px}
+.fbtn .ft small.blk{display:block;margin:2px 0 0;line-height:1.5}
+nav .btn{white-space:nowrap;padding:10px 18px;font-size:.9rem}
+.btn{display:inline-block;padding:12px 26px;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);text-decoration:none;font-weight:600;transition:transform .2s,opacity .2s}
+.btn:hover{transform:scale(1.04);opacity:.9}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.hero{position:relative;text-align:center;padding:14vh 6vw 12vh;min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.orb{position:absolute;inset:auto;width:min(620px,90vw);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,var(--glow1),var(--glow3),var(--glow2),var(--glow3),var(--glow1));filter:blur(70px);opacity:.38;animation:spin 14s linear infinite,pulse 6s ease-in-out infinite;z-index:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{scale:1.12;opacity:.5}}
+.hero>*:not(.orb){position:relative;z-index:1}
+h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:1.1;margin:0 0 18px;font-weight:700;letter-spacing:-.02em;background:linear-gradient(100deg,var(--fg) 20%,var(--mut) 50%,var(--fg) 80%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-200% center}}
+.sub{max-width:640px;color:var(--mut);font-size:clamp(1.05rem,2.4vw,1.35rem);margin:0 auto 32px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px;max-width:640px}
+.chips a{text-decoration:none;transition:transform .2s,border-color .2s;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.92rem;font-weight:600;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#toTop{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));inset-inline-start:20px;z-index:20;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--btn-bg);color:var(--btn-fg);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s}
+#dcFloat{position:fixed;bottom:max(20px,env(safe-area-inset-bottom,0px));inset-inline-end:20px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);text-decoration:none;font-weight:700;border:1px solid var(--line);box-shadow:0 8px 30px -8px var(--glow2);transition:transform .2s}
+#themeBtn{position:fixed;bottom:max(80px,calc(env(safe-area-inset-bottom,0px) + 68px));inset-inline-end:20px;z-index:20;height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s}
+#themeBtn:hover{transform:scale(1.05)}
+#dcFloat:hover{transform:scale(1.05)}
+#menuList{position:absolute;top:calc(100% + 8px);inset-inline-start:5vw;min-width:230px;max-width:calc(100vw - 10vw);display:grid;gap:2px;padding:8px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 60px -20px var(--glow2)}
+#menuList[hidden]{display:none}
+#menuList a{text-decoration:none;padding:11px 16px;border-radius:14px;font-weight:600}
+#menuList a:hover{background:var(--card)}
+.status{display:inline-flex;align-items:center;gap:10px;padding:7px 18px;margin-bottom:22px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;font-size:.95rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.status i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--fg);background:transparent}
+.status.on i{background:var(--fg);box-shadow:0 0 12px var(--fg);animation:blink 2s ease-in-out infinite}
+.status.own{cursor:pointer}
+@keyframes blink{50%{opacity:.35}}
+nav{padding-left:calc(5vw + 76px)}
+.avatar{position:absolute;left:5vw;top:50%;margin-top:-32px;display:block;width:64px;height:64px;border-radius:50%;overflow:hidden;border:1px solid var(--line);flex:none;transition:transform .2s}
+.avatar:hover{transform:scale(1.08)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#where{position:fixed;left:50%;top:90px;z-index:4;transform:translate(-50%,-12px);padding:9px 22px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-weight:700;font-size:.95rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 40px -14px var(--glow2)}
+#where.on{opacity:1;transform:translate(-50%,0)}
+#where small{color:var(--mut);font-weight:500;margin-inline-end:8px}
+.fbctl{display:flex;gap:10px;margin:0 0 22px}
+.fbctl .btn{font:inherit;font-weight:600;cursor:pointer;padding:9px 24px}
+.fbctl .btn.on{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+#feedback.collapsed .wrap,#feedback.collapsed #fbList{display:none}
+#toTop.on{opacity:1;pointer-events:auto;transform:none}
+.chips a:hover{transform:translateY(-2px);border-color:var(--fg)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+section{padding:10vh 6vw;max-width:1100px;margin:0 auto}
+h2{font-size:clamp(1.9rem,4.5vw,3rem);margin:0 0 10px;letter-spacing:-.01em}
+.lead{color:var(--mut);max-width:620px;margin:0 0 40px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px;backdrop-filter:blur(12px);transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:var(--fg)}
+.card h3{margin:0 0 8px;font-size:1.2rem}
+.card p{margin:0;color:var(--mut);font-size:.98rem}
+.num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--fg);font-weight:700;margin-bottom:14px}
+.tag{display:inline-block;margin:4px 0 0 6px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;color:var(--fg);direction:ltr}
+.cat{font-weight:700;display:block;margin-bottom:8px}
+.fix{border-radius:28px;border:1px solid var(--line);padding:28px;background:var(--card);margin-bottom:16px}
+.fix h3{margin:0 0 6px}.fix p{margin:4px 0;color:var(--mut)}
+code{direction:ltr;unicode-bidi:embed;padding:1px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:.9em}
+.final{text-align:center;position:relative;padding:14vh 6vw}
+.final .orb{top:50%;left:50%;translate:-50% -50%;opacity:.28}
+.final>*:not(.orb){position:relative;z-index:1}
+footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line);font-size:.9rem}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.orb,h1{animation:none}.reveal{opacity:1;transform:none}}
+.faq details{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:0 24px;margin-bottom:12px}
+.faq summary{cursor:pointer;list-style:none;padding:20px 0;font-weight:600;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--mut);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 20px;color:var(--mut);line-height:1.8}
+.about{display:flex;gap:18px;flex-wrap:wrap}
+.about .card{flex:1 1 240px}
+@media (min-width:1400px){html{font-size:112.5%}section{max-width:1350px}}
+@media (min-width:1800px){html{font-size:125%}section{max-width:1650px}}
+@media (min-width:2300px){html{font-size:150%}section{max-width:2000px}}
+@media (min-width:3000px){html{font-size:200%}section{max-width:2600px}}
+.navbtns .btn{box-sizing:border-box;width:180px;height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem!important;font-weight:600;line-height:1;white-space:nowrap}
+@media (max-width:560px){.navbtns .btn{width:128px;height:40px;font-size:.78rem!important}}
+.navbtns .btn.demo{width:auto;padding:4px 22px;line-height:1.5;overflow:visible}
+.btn{line-height:1.5;overflow:visible}
+</style>
+</head>
+<body>
+<nav><b>אמצעי תשלום: קאשקאש | <bdi>PayPal</bdi></b><span class="navbtns"><a class="btn demo" href="https://claude.ai/artifact/6sf14o6gLh6jedSM6bRQaj" target="_blank" rel="noopener">להסתכלות על אתר דמא יש ללחוץ כאן</a><button class="btn ghost" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuList" style="font:inherit;font-weight:600;cursor:pointer">תפריט ▾</button><a class="btn ghost" href="#payment">תשלום</a><a class="btn" id="d1" href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener">דברו איתי בדיסקורד</a></span><a class="avatar" href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener" aria-label="הפרופיל של Kazi בדיסקורד"><img src="img/profile.jpg" alt="Kazi" width="64" height="64"></a><div id="menuList" hidden><a href="#examples">דוגמאות</a><a href="#about">מי אני</a><a href="#prices">מחירים</a><a href="#delivery">זמן אספקה וערבות</a><a href="#faq">שאלות נפוצות</a><a href="#feedback">פידבקים</a><a href="#payment">תשלום</a></div></nav>
+
+<header class="hero">
+  <div class="orb"></div>
+  <div id="status" class="status on" role="status"><i></i><span id="statusTxt">זמין עכשיו לבנייה</span></div>
+  <h1>שרת דיסקורד.<br>בנוי נכון.</h1>
+  <p class="sub">אני Kazi. בונה שרתי דיסקורד מאפס, עם היררכיה מדויקת, הרשאות סגורות ובוטים שמדברים בשפה של השרת שלכם.</p>
+  <div class="cta"><a class="btn" id="d2" href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener">בואו נתחיל</a><a class="btn ghost" href="#process">איך אני בונה</a></div>
+  <div class="chips"><a href="#examples">דוגמאות</a><a href="#about">מי אני</a><a href="#prices">מחירים</a><a href="#delivery">זמן אספקה וערבות</a><a href="#faq">שאלות נפוצות</a><a href="#feedback">פידבקים</a><a href="#payment">תשלום</a></div>
+</header>
+
+<section id="process">
+  <h2 class="reveal">בניית שרת מאפס</h2>
+  <p class="lead reveal">חמישה שלבים מסודרים, מהרעיון ועד שרת שמוכן למסירה.</p>
+  <div class="grid">
+    <div class="card reveal"><span class="num">1</span><h3>תכנון שלד והיררכיה</h3><p>לפני שפותחים ערוצים קובעים מטרה: קהילה, גיימינג, RP, שירות או שילוב. מגדירים קטגוריות מרכזיות (מידע וחוקים, כללי, קול, צוות ולוגים) ומפרידים בין ערוצים ציבוריים לערוצי עבודה.</p></div>
+    <div class="card reveal"><span class="num">2</span><h3>מערכת הרשאות מדויקת</h3><p>היררכיה ברורה מלמעלה למטה: הנהלה וצוות, בוטים, תפקידים מיוחדים ו-VIP, וחברים רגילים. סוגרים הרשאות ברירת מחדל ב-<code>@everyone</code> בערוצים רגישים כדי למנוע דליפות ובלאגן.</p></div>
+    <div class="card reveal"><span class="num">3</span><h3>ניהול, כרטיסים ולוגים</h3><p>מערכת כרטיסים מסודרת, ערוצי לוגים נפרדים (מודרציה, כניסות ויציאות, הודעות, קול) והודעות מידע מעוצבות ב-<code>Embeds</code> שקל לקרוא.</p></div>
+    <div class="card reveal"><span class="num">4</span><h3>התאמה אישית עמוקה של הבוטים</h3><p>בלי הודעות מערכת גנריות. חוויה אחידה בשפה, בעיצוב, בטריגרים ובזרימת העבודה של השרת.</p></div>
+    <div class="card reveal"><span class="num">5</span><h3>בדיקות עומס והרשאות</h3><p>בודקים כל תפקיד בנפרד: מה רואה חבר חדש, מה רואה פותח כרטיס, ואיך הבוטים מגיבים לפקודות. רק אז מכריזים שהשרת מוכן.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">הבוטים שאני עובד איתם</h2>
+  <p class="lead reveal">הכלים המובילים בדיסקורד, לפי תפקיד.</p>
+  <div class="grid">
+    <div class="card reveal"><span class="cat">ניהול כללי, טריגרים ו-Embeds</span><span class="tag">Carl-bot</span><span class="tag">ProBot</span></div>
+    <div class="card reveal"><span class="cat">מערכות כרטיסים</span><span class="tag">Ticket Tool</span><span class="tag">Tickety</span></div>
+    <div class="card reveal"><span class="cat">הגנה, אבטחה וגיבויים</span><span class="tag">Wick Bot</span><span class="tag">Xenon</span></div>
+    <div class="card reveal"><span class="cat">קבלת פנים, הגרלות וסטטיסטיקות</span><span class="tag">Welcomer</span><span class="tag">GiveawayBot</span><span class="tag">Server Stats</span><span class="tag">Auto Role Bot</span></div>
+    <div class="card reveal"><span class="cat">בנייה והתאמה אישית</span><span class="tag">BotGhost</span><span class="tag">Python + Discord Developer Portal</span><p style="margin-top:10px">כשצריך שליטה מלאה בלוגיקה ובפיצ׳רים, אפשר לפתח בוט ייעודי בקוד.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">מה אתם מרגישים בשרת</h2>
+  <p class="lead reveal">לא עוד שרת מדף. תוצאה שאפשר להרגיש.</p>
+  <div class="grid">
+    <div class="card reveal"><h3>זהות אחידה</h3><p>הודעות אוטומטיות, כפתורים, Embeds וטריגרים שמדברים בשפה ובצבעים של השרת, בלי תחושה של שרת מוכן מראש.</p></div>
+    <div class="card reveal"><h3>זרימת עבודה חכמה</h3><p>חיבור בין כרטיסים, תפקידים, התראות ולוגים, כך שהצוות לא מתפזר בין עשרה מקומות.</p></div>
+    <div class="card reveal"><h3>גמישות מלאה</h3><p>אפשר לשנות התנהגות, להוסיף פיצ׳רים או לבנות לוגיקה ייעודית כשהשרת גדל או משנה כיוון.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="reveal">משהו נתקע? בדיקה מהירה</h2>
+  <p class="lead reveal">שתי תקלות נפוצות ואיך מאמתים שהן נפתרו.</p>
+  <div class="fix reveal"><h3>הבוט לא מגיב או חסרה לו הרשאה</h3><p>בודקים שה-Role של הבוט נמצא מעל התפקידים שהוא אמור לנהל, ושיש לו הרשאות מתאימות גם בערוץ הספציפי (<code>Channel Permissions</code>) ולא רק ב-<code>Server Settings</code>.</p><p><b>אימות:</b> פקודת בדיקה או פעולה בסיסית, כמו מתן תפקיד או שליחת Embed, עובדת בחשבון משתמש רגיל.</p></div>
+  <div class="fix reveal"><h3>לוגים או התראות לא נשלחים</h3><p>מוודאים שהערוץ הנכון נבחר בהגדרות הבוט, ושלבוט יש בערוץ הזה את ההרשאות <code>View Channel</code>, <code>Send Messages</code> ו-<code>Embed Links</code>.</p><p><b>אימות:</b> פעולה מדומה, כמו כניסת משתמש בדיקה או פתיחת כרטיס, מייצרת רשומה מיידית בערוץ הלוג.</p></div>
+</section>
+
+<section id="examples">
+  <h2 class="reveal">דוגמאות מהעבודה שלי</h2>
+  <p class="lead reveal">התיקיות מסודרות לפי סוג עבודה. לחצו על תיקיה כדי לפתוח אותה, ועל תמונה כדי להגדיל.</p>
+  <div class="folders">
+    <div class="folder reveal">
+      <button class="fbtn" type="button" aria-expanded="false" aria-controls="fold-support-body">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="ft">תכנות תמיכה</span>
+        <span class="fc">6 תמונות</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="fbody" id="fold-support-body" hidden>
+        <div class="gal">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <figure class="card shot reveal"><span class="im"><img src="img/support1.png" alt="הודעת פתיחת כרטיס עם כפתורי סגירה ותפיסה" loading="lazy"></span><figcaption>הודעת פתיחת כרטיס עם כפתורי סגירה ותפיסה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/support2.png" alt="הגשת מועמדות לצוות עם כפתור" loading="lazy"></span><figcaption>הגשת מועמדות לצוות עם כפתור</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/support3.png" alt="תפריט בחירת קטגוריה לפנייה" loading="lazy"></span><figcaption>תפריט בחירת קטגוריה לפנייה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/support4.png" alt="מוקד שירות ופניות קהילה" loading="lazy"></span><figcaption>מוקד שירות ופניות קהילה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/support5.png" alt="תפריט קטגוריות לפניות עיצוב" loading="lazy"></span><figcaption>תפריט קטגוריות לפניות עיצוב</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/support6.png" alt="מוקד תמיכה לעיצוב" loading="lazy"></span><figcaption>מוקד תמיכה לעיצוב</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="folder reveal">
+      <button class="fbtn" type="button" aria-expanded="false" aria-controls="fold-rooms-body">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="ft">תכנות חדרים</span>
+        <span class="fc">6 תמונות</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="fbody" id="fold-rooms-body" hidden>
+        <div class="gal">
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms1.png" alt="שרת Moreno: כרטיסים, Allowlist וחדרי קול" loading="lazy"></span><figcaption>שרת Moreno: כרטיסים, Allowlist וחדרי קול</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms2.png" alt="קטגוריות עזרה לצוות, פורמטים ומשטרה" loading="lazy"></span><figcaption>קטגוריות עזרה לצוות, פורמטים ומשטרה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms3.png" alt="יחידות משטרה: ערוצים לכל יחידה" loading="lazy"></span><figcaption>יחידות משטרה: ערוצים לכל יחידה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms4.png" alt="לוגים, אקדמיות, כללי, מדריכים וחוקים" loading="lazy"></span><figcaption>לוגים, אקדמיות, כללי, מדריכים וחוקים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms5.png" alt="חדרי קול, מעצבים, בחינות צוות ושרת לוגים" loading="lazy"></span><figcaption>חדרי קול, מעצבים, בחינות צוות ושרת לוגים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/rooms6.png" alt="קבלת פנים, כרטיסים, תמיכה, סטרימינג וצוות" loading="lazy"></span><figcaption>קבלת פנים, כרטיסים, תמיכה, סטרימינג וצוות</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="folder reveal">
+      <button class="fbtn" type="button" aria-expanded="false" aria-controls="fold-roles-body">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="ft">תכנות רולים<small>כולל הגדרת גישות לרול</small></span>
+        <span class="fc">6 תמונות</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="fbody" id="fold-roles-body" hidden>
+        <div class="gal">
+          <figure class="card shot reveal"><span class="im"><img src="img/roles1.png" alt="תפקידי הנהלה, משפט, משטרה ומד״א" loading="lazy"></span><figcaption>תפקידי הנהלה, משפט, משטרה ומד״א</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/roles2.png" alt="תפקידי משטרה ויחידות" loading="lazy"></span><figcaption>תפקידי משטרה ויחידות</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/roles3.png" alt="תפקידי בוטים ועדכונים" loading="lazy"></span><figcaption>תפקידי בוטים ועדכונים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/roles4.png" alt="תפקידי צוות: Owner, Admin, Mod ו-Designer" loading="lazy"></span><figcaption>תפקידי צוות: Owner, Admin, Mod ו-Designer</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/roles5.png" alt="תפקידי משפחות וארגונים" loading="lazy"></span><figcaption>תפקידי משפחות וארגונים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/roles6.png" alt="תפקידי הנהלה וצוות כולל בוטים" loading="lazy"></span><figcaption>תפקידי הנהלה וצוות כולל בוטים</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="folder reveal">
+      <button class="fbtn" type="button" aria-expanded="false" aria-controls="fold-bot-body">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="ft">תכנות בוט לעומק<small class="blk">מה אפשר להוציא מבוט: פקודות מותאמות, הודעות Embed, כפתורים ותגובות לתפקידים, טופסים ודירוגים</small></span>
+        <span class="fc">6 תמונות</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="fbody" id="fold-bot-body" hidden>
+        <div class="gal">
+          <figure class="card shot reveal"><span class="im"><img src="img/bot1.png" alt="התראות תפקיד עם כפתורי תגובה" loading="lazy"></span><figcaption>התראות תפקיד עם כפתורי תגובה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/bot2.png" alt="טופס יצירת שרת ודירוג סטאפים" loading="lazy"></span><figcaption>טופס יצירת שרת ודירוג סטאפים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/bot3.png" alt="פורמט עיצוב עם הסבר מחירים" loading="lazy"></span><figcaption>פורמט עיצוב עם הסבר מחירים</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/bot4.png" alt="פקודות כרטיס: הסכמה ופורמט עיצוב" loading="lazy"></span><figcaption>פקודות כרטיס: הסכמה ופורמט עיצוב</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/bot5.png" alt="אזהרת סגירת כרטיס ותגובות אישור ודחייה" loading="lazy"></span><figcaption>אזהרת סגירת כרטיס ותגובות אישור ודחייה</figcaption></figure>
+          <figure class="card shot reveal"><span class="im"><img src="img/bot6.png" alt="הודעות המתנה לקאזי ולהנהלה" loading="lazy"></span><figcaption>הודעות המתנה לקאזי ולהנהלה</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2 class="reveal">מי אני</h2>
+  <p class="lead reveal">אני Kazi, בונה שרתי דיסקורד ללקוחות. כל שרת נבנה מאפס ובהתאמה אישית, בלי תבניות מוכנות.</p>
+  <div class="about">
+    <div class="card reveal"><h3>בונה לפי הצורך שלך</h3><p>מתחיל מהמטרה של השרת, קהילה, RP, DM או פרסום, ובונה סביבה את הערוצים, התפקידים וההרשאות.</p></div>
+    <div class="card reveal"><h3>עובד עם הבוטים הנכונים</h3><p>מגדיר ומתאים בוטים לניהול, כרטיסים, לוגים והגנה, ומתכנת לעומק כשצריך שליטה מלאה.</p></div>
+    <div class="card reveal"><h3>זמין וקל לדבר איתי</h3><p>מדברים ישירות בדיסקורד, בעברית, ואני איתך לאורך כל הבנייה ועד שהשרת מוכן.</p></div>
+  </div>
+</section>
+
+<section id="prices">
+  <h2 class="reveal">מחירים</h2>
+  <p class="lead reveal">חבילות ברורות, כל אחת עם הסבר מה מקבלים.</p>
+  <div class="pgrid">
+    <div class="card pcard reveal"><h3>שרת Rule Play</h3><div class="amt">₪10</div><p>שרת Rule Play מאפס: קטגוריות, תפקידים והרשאות מדויקות, מערכת כרטיסים, לוגים והודעות מעוצבות.</p></div>
+    <div class="card pcard reveal"><h3>שרת DM</h3><div class="amt">₪5</div><p>שרת DM נקי וממוקד, עם ערוצים, תפקידים והרשאות מסודרות מהיום הראשון.</p></div>
+    <div class="card pcard reveal"><h3>שרת פרסום</h3><div class="amt">₪8</div><p>שרת עצמי לפרסום לייבים, וויסים ועוד, עם ערוצים מסודרים לכל סוג פרסום.</p></div>
+    <div class="card pcard reveal"><h3>שרת קהילת Rule Play</h3><div class="amt">₪10<small>לשרת</small></div><p>שרת קהילה ל-Rule Play. המחיר הוא לכל שרת קהילה בנפרד.</p></div>
+    <div class="card pcard reveal"><h3>שרת בעיצוב אישי</h3><div class="amt">₪5</div><p>שרת שמעוצב לפי הסגנון והצבעים שלך, עם ערוצים והודעות שמתאימים לשפה של הקהילה שלך.</p></div>
+    <div class="card pcard vip reveal">
+      <span class="vipbadge">VIP</span>
+      <h3>חבילת הכל ביחד</h3>
+      <div class="amt">₪70</div>
+      <p>החבילה המלאה למי שבונה פרויקט שלם: תשעה שרתים במחיר אחד.</p>
+      <ul>
+        <li>כולל שרת לוגים<small>לא כולל בניית אדיט לוג</small></li>
+        <li>כולל שרת משטרה</li>
+        <li>כולל שרת מד״א</li>
+        <li>כולל שרת תרומות</li>
+        <li>כולל שרת פורום</li>
+        <li>כולל שרת מערכת המשפט</li>
+        <li>כולל שרת צוות</li>
+        <li>כולל שרת עסקים</li>
+        <li>כולל שרת ראשי</li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="reveal" style="margin-top:10vh">בניית אתרים</h2>
+  <p class="lead reveal">בנוסף לשרתים, אני בונה גם אתרים.</p>
+  <div class="pgrid">
+    <div class="card pcard reveal"><h3>אתר לשרת Rule Play</h3><div class="amt">₪20</div><p>אתר שמיועד לשרת Rule Play שלך.</p></div>
+    <div class="card pcard reveal"><h3>אתר אישי</h3><div class="amt">₪15</div><p>אתר אישי שנבנה לפי הבקשה שלך.</p></div>
+    <div class="card pcard vip reveal">
+      <span class="vipbadge">VIP</span>
+      <h3>אתר VIP לכל שרתי ה-RP</h3>
+      <div class="amt">₪80</div>
+      <p>אתר שמיועד לכל שרתי ה-Rule Play שלך.</p>
+    </div>
+  </div>
+  <p class="lead reveal" style="margin:18px 0 0;color:var(--fg);font-weight:600">המחיר תלוי בבקשות של הלקוח.</p>
+  <div class="reveal" style="margin-top:22px"><a class="btn" href="https://claude.ai/artifact/6sf14o6gLh6jedSM6bRQaj" target="_blank" rel="noopener">להסתכלות על אתר דמא יש ללחוץ כאן</a></div>
+</section>
+
+<section id="delivery">
+  <h2 class="reveal">זמן אספקה וערבות</h2>
+  <p class="lead reveal">בדיוק באותו סדר, רק עם זמן במקום מחיר. הזמנים הם הערכה ועשויים להשתנות לפי גודל השרת.</p>
+  <div class="pgrid">
+    <div class="card pcard reveal"><h3>שרת Rule Play</h3><div class="amt">4-7 שעות</div><p>מרגע שסוגרים על הפרטים ועד שהשרת מוכן למסירה.</p></div>
+    <div class="card pcard reveal"><h3>שרת DM</h3><div class="amt">2 שעות</div><p>שרת נקי וממוקד, ולכן מוכן בהרבה יותר מהר.</p></div>
+    <div class="card pcard reveal"><h3>שרת פרסום</h3><div class="amt">2-4 שעות</div><p>ערוצים מסודרים לכל סוג פרסום.</p></div>
+    <div class="card pcard reveal"><h3>שרת קהילת Rule Play</h3><div class="amt">4-7 שעות<small>לשרת</small></div><p>הזמן הוא לכל שרת קהילה בנפרד.</p></div>
+    <div class="card pcard reveal"><h3>שרת בעיצוב אישי</h3><div class="amt">4-7 שעות</div><p>כולל התאמה לסגנון ולצבעים שלך.</p></div>
+    <div class="card pcard vip reveal">
+      <span class="vipbadge">VIP</span>
+      <h3>חבילת הכל ביחד</h3>
+      <div class="amt">3 ימים</div>
+      <p>תשעה שרתים בנויים ברצף, עם עדכוני התקדמות בדרך.</p>
+    </div>
+  </div>
+  <h3 class="reveal" style="margin:36px 0 14px;font-size:1.5rem">בניית אתרים</h3>
+  <div class="pgrid">
+    <div class="card pcard reveal"><h3>אתר לשרת Rule Play</h3><div class="amt">יום אחד</div><p>הזמן תלוי בבקשות של הלקוח.</p></div>
+    <div class="card pcard reveal"><h3>אתר אישי</h3><div class="amt">יום אחד</div><p>הזמן תלוי בבקשות של הלקוח.</p></div>
+    <div class="card pcard vip reveal">
+      <span class="vipbadge">VIP</span>
+      <h3>אתר VIP לכל שרתי ה-RP</h3>
+      <div class="amt">3 ימים</div>
+      <p>הזמן תלוי בבקשות של הלקוח.</p>
+    </div>
+  </div>
+  <div class="card reveal" style="margin-top:16px">
+    <h3>הערבות שלי</h3>
+    <div class="prow"><span>תיקונים אחרי המסירה כלולים</span></div>
+    <div class="prow"><span>עדכון לאורך הבנייה, בלי הפתעות בסוף</span></div>
+    <div class="prow"><span>אם משהו לא עובד כמו שהוסכם, אני מתקן אותו</span></div>
+  </div>
+</section>
+
+<section id="faq" class="faq">
+  <h2 class="reveal">שאלות נפוצות</h2>
+  <p class="lead reveal">התשובות לשאלות שהכי נשאלות לפני שמתחילים.</p>
+  <div class="reveal">
+    <details><summary>איך מתחילים?</summary><p>פונים אליי בדיסקורד, מספרים לי איזה שרת אתם רוצים ומה אתם צריכים בו, ואני חוזר אליכם עם הצעה ותכנון.</p></details>
+    <details><summary>כמה זה עולה?</summary><p>המחירים מופיעים בחלק המחירים למעלה, לכל סוג שרת בנפרד, וגם חבילת VIP עם תשעה שרתים ב-₪70.</p></details>
+    <details><summary>איך משלמים ומתי?</summary><p>אפשר בקאשקאש או ב-PayPal. את פרטי התשלום ותיאום התזמון סוגרים איתי בשיחה בדיסקורד.</p></details>
+    <details><summary>כמה זמן לוקחת בניית שרת?</summary><p>זה תלוי בגודל השרת ובכמה הוא מותאם אישית. אחרי שנדבר ואבין מה צריך, אתן לכם זמן משוער לפני שמתחילים.</p></details>
+    <details><summary>אפשר לבקש שינויים אחרי שהשרת מוכן?</summary><p>כן. מדברים איתי ומסבירים מה לשנות, ואני מתאים את השרת.</p></details>
+    <details><summary>אפשר לבנות עם בוטים מסוימים שאני כבר משתמש בהם?</summary><p>כן. אני עובד עם בוטים כמו Carl-bot, ProBot, Ticket Tool ו-Wick, ואפשר גם לבנות בוט ייעודי בקוד.</p></details>
+    <details><summary>אני לא יודע בדיוק מה אני רוצה. מה עושים?</summary><p>לא צריך לדעת. מספרים לי את הרעיון ואני עוזר לתכנן את הערוצים, התפקידים והמערכות.</p></details>
+  </div>
+</section>
+
+<section id="feedback">
+  <h2 class="reveal">פידבקים</h2>
+  <p class="lead reveal">מה לקוחות אומרים על העבודה. ציון מ-1 עד 10 וכמה מילים.</p>
+  <div class="fbctl" role="group" aria-label="תצוגת הפידבקים"><button type="button" id="fbCollapse" class="btn ghost">צמצום</button><button type="button" id="fbExpand" class="btn ghost on">הרחבה</button></div>
+  <div class="wrap reveal">
+    <form id="fbForm" novalidate>
+      <fieldset class="field"><legend>ציון (1 עד 10)</legend><div class="rate" id="fbRate"></div></fieldset>
+      <div class="field"><label class="t" for="fb_text">הפידבק שלך</label><textarea id="fb_text" maxlength="600" required></textarea></div>
+      <div class="field"><label class="t" for="fb_name">שם (אופציונלי)</label><input type="text" id="fb_name" maxlength="40" autocomplete="off"></div>
+      <button class="btn" type="submit" id="fbBtn">פרסום פידבק</button>
+      <div id="fbMsg" role="status" aria-live="polite" style="min-height:1.6em;margin:0;color:var(--mut)"></div>
+    </form>
+  </div>
+  <p id="fbAvg"></p>
+  <div class="grid" id="fbList"></div>
+</section>
+
+<section id="payment">
+  <h2 class="reveal">תשלום</h2>
+  <p class="lead reveal">כל החבילות ואמצעי התשלום במקום אחד.</p>
+  <div class="card reveal">
+    <h3>החבילות שלי</h3>
+    <div class="prow"><span>שרת Rule Play</span><b>₪10</b></div>
+    <div class="prow"><span>שרת DM</span><b>₪5</b></div>
+    <div class="prow"><span>שרת פרסום</span><b>₪8</b></div>
+    <div class="prow"><span>שרת קהילת Rule Play<small>לכל שרת</small></span><b>₪10</b></div>
+    <div class="prow"><span>שרת בעיצוב אישי</span><b>₪5</b></div>
+    <div class="prow vp"><span>VIP: חבילת הכל ביחד</span><b>₪70</b></div>
+    <div class="prow"><span>אתר לשרת Rule Play<small>תלוי בבקשות</small></span><b>₪20</b></div>
+    <div class="prow"><span>אתר אישי<small>תלוי בבקשות</small></span><b>₪15</b></div>
+    <div class="prow vp"><span>VIP: אתר לכל שרתי ה-RP<small>תלוי בבקשות</small></span><b>₪80</b></div>
+  </div>
+  <p id="payTotal"></p>
+  <p style="margin:6px 0 0;color:var(--mut)">בחרו אמצעי תשלום:</p>
+  <div class="grid paygrid">
+    <div class="card paycard reveal"><h3>קאשקאש</h3><p>תשלום דרך שיחה איתי. <a href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener">לפנייה בדיסקורד</a></p></div>
+    <div class="card paycard reveal"><h3>PayPal</h3><p>תשלום דרך PayPal למייל שלי.</p></div>
+    
+    <div class="card" id="payPanel" hidden></div>
+  </div>
+</section>
+
+<div class="final">
+  <div class="orb"></div>
+  <h2 class="reveal">מוכנים לשרת / אתר שלכם?</h2>
+  <p class="sub reveal">ספרו לי מה אתם בונים, ונתחיל לתכנן.</p>
+  <a class="btn" id="d3" href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener">פנייה בדיסקורד</a>
+</div>
+<div id="where" aria-live="polite"><small>אתה נמצא כאן:</small><span id="whereTxt"></span></div>
+<button id="themeBtn" type="button" aria-label="החלפת מצב תצוגה">מצב בהיר</button>
+<a id="dcFloat" href="https://discord.com/users/1288474886809059362" target="_blank" rel="noopener" aria-label="דברו איתי בדיסקורד"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>דיסקורד</a>
+<button id="toTop" type="button" aria-label="למעלה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<footer>© Kazi · בניית שרתי דיסקורד</footer>
+
+<script>
+var DISCORD_URL="https://discord.com/users/1288474886809059362";
+["d1","d2","d3"].forEach(function(i){document.getElementById(i).href=DISCORD_URL});
+var MAIL="ywnhnwryl71@gmail.com";
+(function(){
+  var s=document.getElementById("feedback"),c=document.getElementById("fbCollapse"),e=document.getElementById("fbExpand");
+  function set(col){s.classList.toggle("collapsed",col);c.classList.toggle("on",col);e.classList.toggle("on",!col);c.setAttribute("aria-pressed",col?"true":"false");e.setAttribute("aria-pressed",col?"false":"true")}
+  c.addEventListener("click",function(){set(true)});
+  e.addEventListener("click",function(){set(false)});
+  set(false);
+})();
+(function(){
+  var w=document.getElementById("where"),tx=document.getElementById("whereTxt"),nav=document.querySelector("nav"),hero=document.querySelector(".hero"),secs=[].slice.call(document.querySelectorAll("section")),last="",tick=false;
+  function nm(s){var h=s.querySelector("h2");return h?h.textContent.trim():""}
+  function upd(){
+    tick=false;
+    var y=window.scrollY||document.documentElement.scrollTop,nh=nav?nav.offsetHeight:76;
+    w.style.top=(nh+12)+"px";
+    var probe=nh+40,name="בית";
+    secs.forEach(function(s){var r=s.getBoundingClientRect();if(r.top<=probe&&r.bottom>probe){var n=nm(s);if(n)name=n}});
+    var f=document.querySelector(".final");if(f){var fr=f.getBoundingClientRect();if(fr.top<=probe&&fr.bottom>probe)name="סיום"}
+    if(name!==last){tx.textContent=name;last=name}
+    w.classList.toggle("on",y>300);
+  }
+  function req(){if(!tick){tick=true;requestAnimationFrame(upd)}}
+  window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",req);upd();
+})();
+(function(){
+  var el=document.getElementById("status"),tx=document.getElementById("statusTxt"),on=true,own=false,db=null;
+  function draw(){
+    el.classList.toggle("on",on);
+    tx.textContent=on?"זמין עכשיו לבנייה":"לא זמין כרגע, אחזור בהקדם";
+    if(own){el.classList.add("own");el.title="לחיצה להחלפת הסטטוס (רק אתה רואה את זה)"}
+  }
+  if(window.claude&&claude.use){
+    claude.use("user").then(function(u){
+      if(!u)return;
+      u.isOwner().then(function(v){own=!!v;draw()}).catch(function(){});
+    }).catch(function(){});
+    claude.use("db").then(function(d){
+      if(!d)return;
+      db=d;
+      d.collection("status").limit(5).onSnapshot(function(s){
+        s.docs.forEach(function(x){if(x.id==="main"){var o=x.data()||{};on=o.on!==false}});
+        draw();
+      },function(){});
+    }).catch(function(){});
+  }
+  el.addEventListener("click",function(){
+    if(!own||!db)return;
+    on=!on;draw();
+    try{db.doc("status/main").set({on:on}).catch(function(){on=!on;draw()})}catch(x){on=!on;draw()}
+  });
+})();
+(function(){
+  var b=document.getElementById("menuBtn"),m=document.getElementById("menuList");
+  function set(o){m.hidden=!o;b.setAttribute("aria-expanded",o?"true":"false");b.textContent=o?"תפריט ▴":"תפריט ▾"}
+  b.addEventListener("click",function(e){e.stopPropagation();set(m.hidden)});
+  m.addEventListener("click",function(e){if(e.target.tagName==="A")set(false)});
+  document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))set(false)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+})();
+(function(){
+  var t=document.getElementById("toTop");
+  function chk(){t.classList.toggle("on",(window.scrollY||document.documentElement.scrollTop)>500)}
+  window.addEventListener("scroll",chk,{passive:true});chk();
+  t.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+})();
+(function(){
+  var root=document.documentElement,b=document.getElementById("themeBtn");
+  function cur(){var t=root.getAttribute("data-theme");if(t)return t;return (window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}
+  function label(){b.textContent=cur()==="light"?"מצב כהה":"מצב בהיר"}
+  try{var s=localStorage.getItem("kazi-theme");if(s==="light"||s==="dark")root.setAttribute("data-theme",s)}catch(x){}
+  label();
+  b.addEventListener("click",function(){
+    var n=cur()==="light"?"dark":"light";
+    root.setAttribute("data-theme",n);
+    try{localStorage.setItem("kazi-theme",n)}catch(x){}
+    label();
+  });
+})();
+var WA_NUMBER="";
+function showHandoff(box,intro,text,subject){
+  box.textContent="";
+  var p=document.createElement("p");p.style.margin="0 0 10px";p.textContent=intro;box.appendChild(p);
+  var ta=document.createElement("textarea");ta.readOnly=true;ta.value=text;ta.style.cssText="width:100%;min-height:150px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 18px";
+  ta.addEventListener("focus",function(){ta.select()});box.appendChild(ta);
+  var row=document.createElement("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center";
+  var cp=document.createElement("button");cp.type="button";cp.className="btn";cp.textContent="העתקת ההודעה";
+  cp.addEventListener("click",function(){
+    var ok=function(){cp.textContent="הועתק"};
+    var fail=function(){ta.focus();ta.select();cp.textContent="סמנו והעתיקו (Ctrl+C)"};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fail)}else{fail()}}catch(x){fail()}
+  });
+  row.appendChild(cp);
+  var da=document.createElement("a");da.className="btn ghost";da.href=DISCORD_URL;da.target="_blank";da.rel="noopener";da.textContent="פתיחת צ׳אט איתי בדיסקורד";row.appendChild(da);
+  if(WA_NUMBER){
+    var wa=document.createElement("a");wa.className="btn ghost";wa.href="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(text);wa.target="_blank";wa.rel="noopener";
+    wa.style.cssText="display:inline-flex;align-items:center;gap:8px";
+    wa.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2z"/></svg>';
+    wa.appendChild(document.createTextNode("שליחה בווטסאפ"));
+    row.appendChild(wa);
+  }
+  box.appendChild(row);
+  var mp=document.createElement("p");mp.style.cssText="margin:12px 0 0;color:var(--mut)";mp.appendChild(document.createTextNode("או במייל: "));
+  var ml=document.createElement("a");ml.href="mailto:"+MAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(text);ml.target="_blank";ml.rel="noopener";ml.textContent=MAIL;ml.dir="ltr";ml.style.textDecoration="underline";mp.appendChild(ml);box.appendChild(mp);
+}
+(function(){
+  var list=document.getElementById("fbList"),avgEl=document.getElementById("fbAvg"),rate=document.getElementById("fbRate"),form=document.getElementById("fbForm"),msg=document.getElementById("fbMsg"),btn=document.getElementById("fbBtn");
+  var score=0,rows=[],db=null,uid=null,owner=false;
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  for(var i=1;i<=10;i++){(function(n){
+    var b=mk("button","pill",String(n));b.type="button";b.setAttribute("aria-label","ציון "+n);b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){score=n;Array.prototype.forEach.call(rate.children,function(c,j){var on=(j+1===n);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on?"true":"false")})});
+    rate.appendChild(b);
+  })(i)}
+  function render(){
+    list.textContent="";
+    if(!rows.length){avgEl.textContent="";list.appendChild(mk("p","empty","עדיין אין פידבקים."));return}
+    var sum=0;
+    rows.forEach(function(r){
+      sum+=r.score;
+      var c=mk("div","card"),top=mk("div","fbtop");
+      top.appendChild(mk("span","score",r.score+"/10"));
+      top.appendChild(mk("span","fbname",r.name||"אנונימי"));
+      c.appendChild(top);c.appendChild(mk("p",null,r.text));
+      if(owner){
+        var d=mk("button","del","מחיקה");d.type="button";var armed=false;
+        d.addEventListener("click",function(){
+          if(!armed){armed=true;d.textContent="בטוח? לחץ שוב למחיקה";return}
+          d.disabled=true;
+          db.doc("feedback/"+r.id).delete().catch(function(){d.disabled=false;armed=false;d.textContent="המחיקה נכשלה, נסה שוב"});
+        });
+        c.appendChild(d);
+      }
+      list.appendChild(c);
+    });
+    avgEl.textContent="ממוצע "+(sum/rows.length).toFixed(1)+" מתוך 10, לפי "+rows.length+" פידבקים";
+  }
+  render();
+  if(window.claude&&claude.use){
+    claude.use("user").then(function(u){
+      if(!u)return;
+      Promise.all([u.isOwner(),u.id()]).then(function(v){owner=!!v[0];uid=v[1]||null;render()}).catch(function(){});
+    }).catch(function(){});
+    claude.use("db").then(function(d){
+      if(!d)return;
+      db=d;
+      d.collection("feedback").limit(300).onSnapshot(function(s){
+        rows=s.docs.map(function(x){var o=x.data()||{};return {id:x.id,score:Number(o.score),text:String(o.text||""),name:String(o.name||""),ts:Number(o.ts)||0}}).filter(function(r){return r.score>=1&&r.score<=10&&r.text}).sort(function(a,b){return b.ts-a.ts});
+        render();
+      },function(){});
+    }).catch(function(){});
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var text=document.getElementById("fb_text").value.trim(),name=document.getElementById("fb_name").value.trim();
+    if(!score||text.length<3){msg.textContent="נא לבחור ציון ולכתוב כמה מילים.";return}
+    btn.disabled=true;msg.textContent="שולח...";
+    var done=function(t){msg.textContent=t;btn.disabled=false;form.reset();score=0;Array.prototype.forEach.call(rate.children,function(c){c.classList.remove("on");c.setAttribute("aria-pressed","false")})};
+    var viaMail=function(){
+      var t="פידבק לאתר\nציון: "+score+"/10\nשם: "+(name||"אנונימי")+"\nהפידבק: "+text;
+      btn.disabled=false;
+      showHandoff(msg,"הפידבק שלך מוכן. האתר לא יכול לשלוח אותו בעצמו, אז העתיקו אותו ושלחו אלי בדיסקורד או במייל, ואפרסם אותו כאן.",t,"פידבק חדש מהאתר של Kazi");
+    };
+    var data={score:score,text:text.slice(0,600),name:name.slice(0,40),ts:Date.now()};
+    if(db&&uid){
+      try{db.doc("feedback/"+uid).set(data).then(function(){done("תודה! הפידבק פורסם.")}).catch(viaMail)}catch(x){viaMail()}
+    }else{viaMail()}
+  });
+})();
+(function(){
+  var rows=Array.prototype.slice.call(document.querySelectorAll("#payment .prow")),cards=Array.prototype.slice.call(document.querySelectorAll("#payment .paycard")),totalEl=document.getElementById("payTotal"),panel=document.getElementById("payPanel");
+  var method=-1,DC="https://discord.com/users/1288474886809059362";
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function picked(){var s=[],t=0;rows.forEach(function(r){if(r.classList.contains("sel")){s.push(r.getAttribute("data-name"));t+=Number(r.getAttribute("data-price"))}});return{s:s,t:t}}
+  function update(){
+    var x=picked();
+    totalEl.textContent=x.s.length?("נבחרו "+x.s.length+" חבילות. סה״כ לתשלום: ₪"+x.t):"לחצו על חבילה כדי לבחור ולראות כמה לשלם.";
+    panel.textContent="";
+    if(method<0){panel.hidden=true;return}
+    panel.hidden=false;
+    var name=cards[method].querySelector("h3").textContent;
+    panel.appendChild(mk("h3",null,"תשלום באמצעות "+name));
+    if(x.s.length){panel.appendChild(mk("p","payamt","סכום לתשלום: ₪"+x.t));panel.appendChild(mk("p",null,x.s.join(", ")))}
+    else{panel.appendChild(mk("p",null,"בחרו חבילה למעלה כדי לראות את הסכום."))}
+    if(method===1){var pp=mk("p",null,"שלחו את הסכום ב-PayPal למייל: ");var em=mk("b",null,"ywnhnwryl71@gmail.com");em.dir="ltr";em.style.userSelect="all";pp.appendChild(em);panel.appendChild(pp)}
+    else{panel.appendChild(mk("p",null,method===0?"התשלום מתבצע דרך שיחה איתי בדיסקורד.":"פרטי החשבון לתשלום יופיעו כאן בקרוב."))}
+    var p=mk("p"),a=mk("a",null,"שלחו לי אישור תשלום בדיסקורד");a.href=DC;a.target="_blank";a.rel="noopener";p.appendChild(a);panel.appendChild(p);
+  }
+  function onKey(fn){return function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fn(e)}}}
+  rows.forEach(function(r){
+    var b=r.querySelector("b"),sp=r.querySelector("span");
+    r.setAttribute("data-price",String((b.textContent||"").replace(/\D/g,"")));
+    r.setAttribute("data-name",sp.childNodes[0].textContent.trim());
+    r.tabIndex=0;r.setAttribute("role","checkbox");r.setAttribute("aria-checked","false");
+    var tog=function(){var on=!r.classList.contains("sel");r.classList.toggle("sel",on);r.setAttribute("aria-checked",on?"true":"false");update()};
+    r.addEventListener("click",tog);r.addEventListener("keydown",onKey(tog));
+  });
+  cards.forEach(function(c,i){
+    c.classList.add("pick");c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-pressed","false");
+    var pick=function(e){
+      if(e&&e.target&&e.target.closest&&e.target.closest("a"))return;
+      method=(method===i)?-1:i;
+      cards.forEach(function(k,j){var on=(j===method);k.classList.toggle("on",on);k.setAttribute("aria-pressed",on?"true":"false")});
+      update();
+    };
+    c.addEventListener("click",pick);c.addEventListener("keydown",onKey(pick));
+  });
+  update();
+})();
+(function(){
+  var lb=document.createElement("div");lb.id="lb";
+  var big=document.createElement("img");lb.appendChild(big);document.body.appendChild(lb);
+  function close(){lb.classList.remove("on")}
+  lb.addEventListener("click",close);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+  Array.prototype.forEach.call(document.querySelectorAll(".shot"),function(f){
+    f.tabIndex=0;f.setAttribute("role","button");
+    var open=function(){var s=f.querySelector("img");big.src=s.src;big.alt=s.alt;lb.classList.add("on");lb.scrollTop=0};
+    f.addEventListener("click",open);
+    f.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+  });
+})();
+Array.prototype.forEach.call(document.querySelectorAll(".fbtn"),function(b){
+  b.addEventListener("click",function(){
+    var f=b.closest(".folder"),body=document.getElementById(b.getAttribute("aria-controls")),open=f.classList.toggle("open");
+    b.setAttribute("aria-expanded",open?"true":"false");body.hidden=!open;
+    if(open)Array.prototype.forEach.call(body.querySelectorAll(".reveal"),function(el){el.classList.add("in")});
+  });
+});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>
