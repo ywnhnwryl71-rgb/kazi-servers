@@ -202,6 +202,23 @@ footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(
 @media (max-width:560px){.navbtns .btn{width:128px;height:40px;font-size:.78rem!important}}
 .navbtns .btn.demo{width:auto;padding:4px 22px;line-height:1.5;overflow:visible}
 .btn{line-height:1.5;overflow:visible}
+.card,.fix{cursor:zoom-in}
+#payment .card{cursor:default}
+.pick,.paycard,#payment .paycard{cursor:pointer}
+#zoomOv{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:5vw;background:rgba(0,0,0,.45);backdrop-filter:blur(16px) saturate(.8);-webkit-backdrop-filter:blur(16px) saturate(.8);opacity:0;transition:opacity .25s;cursor:zoom-out;overflow:auto}
+#zoomOv.on{opacity:1}
+#zoomOv .zoomed{width:min(720px,92vw);max-height:88vh;overflow:auto;transform:scale(.88);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-size:1.2rem;padding:clamp(26px,5vw,48px);background:var(--bg);border-color:var(--fg);box-shadow:0 30px 120px -20px var(--glow2);cursor:default}
+#zoomOv.on .zoomed,#zoomOv .zoomed:hover{transform:scale(1)}
+#zoomOv .zoomed p{font-size:1.05rem}
+.zx{position:fixed;top:max(16px,env(safe-area-inset-top));inset-inline-end:20px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:1.8rem;line-height:1;cursor:pointer}
+.card,.fix,.folder,.shot,.prow,.chips a,#menuList a,.pill,.tag,.btn,.avatar,#themeBtn,#dcFloat,#toTop{transition:transform .25s,border-color .25s,box-shadow .25s,background .25s,color .25s,opacity .2s}
+@media (hover:hover){
+.card:not(.zoomed):hover,.fix:hover,.folder:hover,.shot:hover,.prow:hover,.chips a:hover,#menuList a:hover,.pill:hover,.tag:hover,.btn.ghost:hover,#themeBtn:hover{border-color:var(--fg)!important;box-shadow:0 0 0 1px var(--fg),0 0 26px -3px var(--glow2),0 0 60px -18px var(--glow1)!important}
+.card:not(.zoomed):hover,.fix:hover,.shot:hover{transform:translateY(-6px) scale(1.02)}
+.chips a:hover,.pill:hover,.btn:hover{transform:translateY(-2px) scale(1.05)}
+.btn:not(.ghost):hover,.avatar:hover,#dcFloat:hover,#toTop:hover{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--fg),0 0 30px 2px var(--glow2)!important}
+.avatar:hover{transform:scale(1.1)}
+}
 </style>
 </head>
 <body>
@@ -759,6 +776,31 @@ Array.prototype.forEach.call(document.querySelectorAll(".fbtn"),function(b){
     if(open)Array.prototype.forEach.call(body.querySelectorAll(".reveal"),function(el){el.classList.add("in")});
   });
 });
+(function(){
+  var ov=null;
+  function close(){if(!ov)return;var o=ov;ov=null;o.classList.remove("on");document.body.style.overflow="";setTimeout(function(){o.remove()},250)}
+  function open(card){
+    var o=document.createElement("div");o.id="zoomOv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+    var c=card.cloneNode(true);
+    c.classList.remove("reveal");c.classList.add("zoomed","in");c.removeAttribute("id");
+    Array.prototype.forEach.call(c.querySelectorAll(".reveal"),function(e){e.classList.remove("reveal")});
+    Array.prototype.forEach.call(c.querySelectorAll(".del"),function(e){e.remove()});
+    var x=document.createElement("button");x.type="button";x.className="zx";x.setAttribute("aria-label","סגירה");x.textContent="\u00d7";
+    o.appendChild(c);o.appendChild(x);
+    o.addEventListener("click",function(e){e.stopPropagation();if(e.target.closest("a"))return;close()});
+    document.body.appendChild(o);document.body.style.overflow="hidden";
+    requestAnimationFrame(function(){o.classList.add("on")});ov=o;x.focus();
+  }
+  document.addEventListener("click",function(e){
+    if(ov)return;
+    var t=e.target;if(!t.closest)return;
+    var c=t.closest(".card,.fix");
+    if(!c||t.closest("a,button,input,textarea,select,label,.shot,.pick,.paycard,#payPanel,.folder,#menuList"))return;
+    if(c.querySelector(".prow"))return;
+    open(c);
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+})();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
 document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
 </script>
